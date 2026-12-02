@@ -39,14 +39,35 @@ jobs:
 
       - name: Unzip
         id: unzip
+        env:
+          ZIP_FILE: ${{ steps.pick.outputs.zip }}
         run: |
-          set -euo pipefail
+          set -eu
+          ls -l "$ZIP_FILE"
           rm -rf _src && mkdir _src
-          unzip -q "${{ steps.pick.outputs.zip }}" -d _src
-          # zip-এর ভেতরে settings.gradle যেখানে আছে সেটাই প্রজেক্ট root
-          S=$(find _src -maxdepth 3 -name 'settings.gradle*' -not -path '*/node_modules/*' | head -n1)
-          [ -n "$S" ] || { echo "::error::settings.gradle পাওয়া যায়নি"; exit 1; }
-          echo "dir=$(dirname "$S")" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import os, sys, zipfile
+          z = os.environ['ZIP_FILE']
+          try:
+              with zipfile.ZipFile(z) as f:
+                  bad = f.testzip()
+                  if bad: print('::warning::corrupt entry: ' + bad)
+                  f.extractall('_src')
+          except Exception as e:
+              print('::error::zip extract failed: %r' % (e,)); sys.exit(1)
+          found = None
+          for root, dirs, files in os.walk('_src'):
+              dirs[:] = [d for d in dirs if d != 'node_modules']
+              if root.count(os.sep) > 3: continue
+              for n in sorted(files):
+                  if n.startswith('settings.gradle'):
+                      found = root; break
+              if found: break
+          if not found:
+              print('::error::settings.gradle পাওয়া যায়নি'); sys.exit(1)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o: o.write('dir=%s\n' % found)
+          print('project dir:', found)
+          PY
 
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
