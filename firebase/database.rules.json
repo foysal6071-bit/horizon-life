@@ -14,7 +14,6 @@
         ".write": "auth != null && ((!data.exists() && newData.child('hostId').val() === auth.uid) || data.child('hostId').val() === auth.uid)",
         "players": {
           ".read": "auth != null",
-          ".validate": "newData.numChildren() <= 5",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomId).child('hostId').exists()",
             ".validate": "newData.hasChildren(['name', 'joinedAt'])"
