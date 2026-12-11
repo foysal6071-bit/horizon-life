@@ -50,4 +50,4 @@ public final class GameKeepAliveService extends Service {
  @Override public IBinder onBind(Intent i){return null;}
 }
 ''',encoding='utf-8')
-g=Path('app/build.gradle'); gs=g.read_text(encoding='utf-8').replace('versionCode 133 + runNo','versionCode 10000 + runNo').replace('versionName "1.36.${runNo}"','versionName "1.37.${runNo}"'); g.write_text(gs,encoding='utf-8')
+g=Path('app/build.gradle'); gs=g.read_text(encoding='utf-8').replace('versionCode 133 + runNo','versionCode 10000 + runNo').replace('versionCode 142 + runNo','versionCode 10000 + runNo').replace('versionName "1.36.${runNo}"','versionName "1.37.${runNo}"'); g.write_text(gs,encoding='utf-8')
