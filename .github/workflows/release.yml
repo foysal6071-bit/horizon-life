@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Extract and patch v25 project
+      - name: Extract v25 project
         run: |
           python3 - <<'PY'
           import zipfile, os
@@ -29,7 +29,10 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a') as f:
               f.write('PROJECT_DIR='+os.path.abspath(found)+'\\n')
           PY
-          python3 patches/apply_p2p_rooms.py
+      - name: Apply P2P room changes
+        run: python3 patches/apply_p2p_rooms.py
+        env:
+          PROJECT_DIR: ${{ env.PROJECT_DIR }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
