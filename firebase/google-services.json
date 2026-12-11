@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1056615841770",
+    "project_id": "horizon-drift-14591",
+    "storage_bucket": "horizon-drift-14591.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1056615841770:android:8a3d8a50a7e0d2a7f",
+        "android_client_info": {
+          "package_name": "com.horizon.drift"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7cJf8hP3tN6xQ4vR9mL2wE5bK1dG0zY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
