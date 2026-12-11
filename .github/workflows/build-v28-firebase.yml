@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -86,17 +86,3 @@ jobs:
             ${{ steps.apk.outputs.file }}.sha256
           retention-days: 30
 
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: HorizonDrift_v28_Firebase_P2P
-          APK: ${{ steps.apk.outputs.file }}
-        run: |
-          set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
-          else
-            gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
-              --title "Horizon Drift V28 - Firebase P2P" \
-              --notes "Firebase is used only for room discovery and WebRTC signaling. Game-state and voice packets travel directly between players through WebRTC DataChannels. Cloudflare relay removed."
-          fi
