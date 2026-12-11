@@ -41,6 +41,9 @@ jobs:
         run: |
           set -euo pipefail
           tar -xzf firebase-build-assets.tar.gz -C .
+          # Match the Singapore Realtime Database selected in Firebase Console.
+          sed -i 's#https://horizon-drift-14591-default-rtdb.firebaseio.com#https://horizon-drift-14591-default-rtdb.asia-southeast1.firebasedatabase.app#g' patches/v28/FirebaseRoomRelay.java
+          grep -q 'https://horizon-drift-14591-default-rtdb.asia-southeast1.firebasedatabase.app' patches/v28/FirebaseRoomRelay.java
           SRCZIP=$(find source-artifact -name 'HorizonDrift_v26_P2P_Rooms.zip' -print -quit)
           test -n "$SRCZIP"
           mkdir _src
@@ -54,6 +57,7 @@ jobs:
           grep -q "io.github.webrtc-sdk:android:150.7871.10" app/build.gradle
           grep -q "android.useAndroidX=true" gradle.properties
           grep -q "FirebaseRoomRelay" app/src/main/java/com/sunny/car/LanPlay.java
+          grep -q 'asia-southeast1.firebasedatabase.app' app/src/main/java/com/sunny/car/FirebaseRoomRelay.java
           test -s app/google-services.json
           if grep -RniE 'cloudflare|workers\.dev' . --exclude-dir=.gradle --exclude-dir=build; then
             echo "::error::Cloudflare reference remains in the app source"
