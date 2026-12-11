@@ -52,6 +52,7 @@ jobs:
           grep -q "applicationId 'com.horizon.drift'" app/build.gradle
           grep -q "com.google.firebase:firebase-database" app/build.gradle
           grep -q "io.github.webrtc-sdk:android:150.7871.10" app/build.gradle
+          grep -q "android.useAndroidX=true" gradle.properties
           grep -q "FirebaseRoomRelay" app/src/main/java/com/sunny/car/LanPlay.java
           test -s app/google-services.json
           if grep -RniE 'cloudflare|workers\.dev' . --exclude-dir=.gradle --exclude-dir=build; then
