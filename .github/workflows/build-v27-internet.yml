@@ -1,0 +1,77 @@
+name: Build Horizon Drift V27 Internet Rooms
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Download verified V26 P2P source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: HorizonDrift-v26-P2P-Rooms
+          run-id: 48802724556
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: source-artifact
+      - name: Extract and patch project
+        run: |
+          set -euo pipefail
+          SRCZIP=$(find source-artifact -name 'HorizonDrift_v26_P2P_Rooms.zip' -print -quit)
+          test -n "$SRCZIP"
+          mkdir _src
+          unzip -q "$SRCZIP" -d _src
+          cp patches/v27/InternetRoomRelay.java _src/app/src/main/java/com/sunny/car/InternetRoomRelay.java
+          cp backend/horizon-drift-rooms.js _src/backend-horizon-drift-rooms.js
+          cd _src
+          python3 ../patches/v27/apply.py
+          grep -q 'com.squareup.okhttp3:okhttp:4.12.0' app/build.gradle
+          grep -q 'InternetRoomRelay' app/src/main/java/com/sunny/car/LanPlay.java
+      - name: Build release APK
+        working-directory: _src
+        run: gradle assembleRelease -x lintVitalRelease --no-daemon --stacktrace
+      - name: Verify APK and checksum
+        id: apk
+        run: |
+          set -euo pipefail
+          SRC=$(find _src/app/build/outputs/apk/release -name '*.apk' -print -quit)
+          test -n "$SRC"
+          OUT="$GITHUB_WORKSPACE/HorizonDrift_v27_InternetRooms.apk"
+          cp "$SRC" "$OUT"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          "$BT/apksigner" verify --verbose "$OUT" | head -n5
+          sha256sum "$OUT" > "$OUT.sha256"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HorizonDrift-v27-InternetRooms
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: HorizonDrift_v27_InternetRooms
+          APK: ${{ steps.apk.outputs.file }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
+          else
+            gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
+              --title "Horizon Drift V27 - Internet Rooms" \
+              --notes "Adds cross-network online rooms with a Cloudflare WebSocket relay. Local Network Multiplayer is retained."
+          fi
