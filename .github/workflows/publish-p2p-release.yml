@@ -13,6 +13,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download successful P2P build artifact
         env:
           GH_TOKEN: ${{ github.token }}
