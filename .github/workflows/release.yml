@@ -39,11 +39,10 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
-        working-directory: ${{ env.PROJECT_DIR }}
+        run: cd "$PROJECT_DIR" && gradle assembleRelease --no-daemon --stacktrace
       - name: Package patched project
         run: |
-          cd "${PROJECT_DIR}"
+          cd "$PROJECT_DIR"
           zip -qr "$GITHUB_WORKSPACE/HorizonDrift_v26_P2P_Rooms.zip" . -x '**/.gradle/**' '**/build/**'
           cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/HorizonDrift_v26_P2P_Rooms.apk"
       - uses: actions/upload-artifact@v4
