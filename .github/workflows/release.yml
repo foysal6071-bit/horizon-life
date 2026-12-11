@@ -1,4 +1,4 @@
-name: Export Horizon Drift source
+name: Build Horizon Drift P2P Rooms
 on:
   push:
     paths: ['.github/workflows/release.yml']
@@ -7,20 +7,48 @@ permissions:
   contents: read
   actions: write
 jobs:
-  export:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Extract project source
+      - name: Extract and patch v25 project
         run: |
           python3 - <<'PY'
           import zipfile, os
-          z='HorizonDrift_v25_Rain_Weather.zip'
-          with zipfile.ZipFile(z) as f:
-              f.extractall('source')
+          with zipfile.ZipFile('HorizonDrift_v25_Rain_Weather.zip') as z:
+              z.extractall('source')
+          found=None
+          for root, dirs, files in os.walk('source'):
+              dirs[:] = [d for d in dirs if d != 'node_modules']
+              if 'settings.gradle' in files:
+                  found=root
+                  break
+          if not found:
+              raise SystemExit('settings.gradle not found in v25 archive')
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('PROJECT_DIR='+os.path.abspath(found)+'\\n')
           PY
+          python3 patches/apply_p2p_rooms.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+        working-directory: ${{ env.PROJECT_DIR }}
+      - name: Package patched project
+        run: |
+          cd "${PROJECT_DIR}"
+          zip -qr "$GITHUB_WORKSPACE/HorizonDrift_v26_P2P_Rooms.zip" . -x '**/.gradle/**' '**/build/**'
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/HorizonDrift_v26_P2P_Rooms.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: horizon-v25-source
-          path: source/
-          retention-days: 2
+          name: HorizonDrift-v26-P2P-Rooms
+          path: |
+            HorizonDrift_v26_P2P_Rooms.apk
+            HorizonDrift_v26_P2P_Rooms.zip
+          retention-days: 30
