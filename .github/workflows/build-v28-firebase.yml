@@ -54,6 +54,7 @@ jobs:
           cd _src
           python3 ../patches/v28/apply.py
           python3 ../patches/v29/lifecycle_fix.py .
+          python3 ../patches/v30/inspect_webrtc.py .
           grep -q "applicationId 'com.horizon.drift'" app/build.gradle
           grep -q "com.google.firebase:firebase-database" app/build.gradle
           grep -q "io.github.webrtc-sdk:android:150.7871.10" app/build.gradle
