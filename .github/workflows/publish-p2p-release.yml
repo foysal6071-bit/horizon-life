@@ -1,0 +1,47 @@
+name: Publish Horizon Drift V26 P2P Release
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-p2p-release.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download successful P2P build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/actions/artifacts/16531546999/zip \
+            -o p2p-artifact.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("p2p-artifact.zip") as z:
+              apks = [n for n in z.namelist() if n.lower().endswith(".apk")]
+              if not apks:
+                  raise SystemExit("No APK found in the verified P2P build artifact")
+              if len(apks) != 1:
+                  raise SystemExit("Expected exactly one APK, found: " + repr(apks))
+              with z.open(apks[0]) as src, open("HorizonDrift_v26_P2P_Rooms.apk", "wb") as dst:
+                  while chunk := src.read(1024 * 1024):
+                      dst.write(chunk)
+          PY
+          sha256sum HorizonDrift_v26_P2P_Rooms.apk > HorizonDrift_v26_P2P_Rooms.apk.sha256
+          test -s HorizonDrift_v26_P2P_Rooms.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create HorizonDrift_v26_P2P_Rooms \
+            HorizonDrift_v26_P2P_Rooms.apk HorizonDrift_v26_P2P_Rooms.apk.sha256 \
+            --title "Horizon Drift V26 - P2P Rooms" \
+            --notes "P2P Rooms release. Built from the successful V26 P2P Rooms GitHub Actions build (run 48802724556). Includes the P2P-enabled APK."
