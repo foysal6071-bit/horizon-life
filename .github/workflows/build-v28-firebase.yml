@@ -6,6 +6,7 @@ on:
     paths:
       - 'firebase-build-assets.tar.gz'
       - '.github/workflows/build-v28-firebase.yml'
+      - 'patches/v29/lifecycle_fix.py'
   workflow_dispatch:
 
 permissions:
@@ -52,6 +53,7 @@ jobs:
           cp firebase/google-services.json _src/app/google-services.json
           cd _src
           python3 ../patches/v28/apply.py
+          python3 ../patches/v29/lifecycle_fix.py .
           grep -q "applicationId 'com.horizon.drift'" app/build.gradle
           grep -q "com.google.firebase:firebase-database" app/build.gradle
           grep -q "io.github.webrtc-sdk:android:150.7871.10" app/build.gradle
