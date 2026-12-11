@@ -1,4 +1,4 @@
-name: Build Horizon Drift V28 Background Resume Fix
+name: Build Horizon Drift V28 Background Resume Fix (APK Release)
 on:
   push:
     branches: [main]
