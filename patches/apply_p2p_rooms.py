@@ -68,7 +68,7 @@ method=r'''    void p2pRooms(final FrameLayout g, final float dn) {
                 final RoomBtn join = new RoomBtn(dn,11,R.drawable.ic_room_check,15,"JOIN",12); join.styleGreen();
                 join.setEnabled(room.roomPlayers < LanPlay.MAX); join.setAlpha(room.roomPlayers < LanPlay.MAX ? 1f : 0.45f);
                 row.addView(join,new LinearLayout.LayoutParams((int)(92*dn),(int)(34*dn)));
-                join.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ if(lan==null)return; lan.joinPublicRoom(room); alive[0]=false; refresh.removeCallbacks(update); dlg.dismiss(); lobbyRoom(g,dn); }});
+                join.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ if(lan==null)return; lan.joinPublicRoom(room); alive[0]=false; dlg.dismiss(); lobbyRoom(g,dn); }});
                 LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=(int)(6*dn); list.addView(row,rp);
             }
             refresh.postDelayed(this,650);
