@@ -55,6 +55,7 @@ p.write_text(s, encoding="utf-8")
 
 g = Path("app/build.gradle")
 gs = g.read_text(encoding="utf-8")
+gs = gs.replace("versionCode 133 + runNo", "versionCode 142 + runNo")
 if "com.squareup.okhttp3:okhttp" not in gs:
     gs += "\ndependencies { implementation 'com.squareup.okhttp3:okhttp:4.12.0' }\n"
 g.write_text(gs, encoding="utf-8")
