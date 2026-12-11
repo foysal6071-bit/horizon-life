@@ -1,5 +1,11 @@
 name: Build Horizon Drift V27 Internet Rooms
 on:
+  push:
+    branches: [internet-multiplayer]
+    paths:
+      - 'patches/v27/**'
+      - 'backend/**'
+      - '.github/workflows/build-v27-internet.yml'
   workflow_dispatch:
 
 permissions:
