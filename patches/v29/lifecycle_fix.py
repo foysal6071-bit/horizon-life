@@ -60,3 +60,5 @@ if sub_old not in c:
 c = c.replace(sub_old, sub_new, 1)
 cpp.write_text(c, encoding="utf-8")
 print("Android lifecycle and native resume patch applied")
+
+# Trigger rebuild with the lifecycle fix enabled.
