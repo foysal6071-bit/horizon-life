@@ -52,10 +52,15 @@ public final class GameKeepAliveService extends Service {
 ''',encoding='utf-8')
 g=Path('app/build.gradle'); gs=g.read_text(encoding='utf-8').replace('versionCode 133 + runNo','versionCode 10000 + runNo').replace('versionCode 142 + runNo','versionCode 10000 + runNo').replace('versionName "1.36.${runNo}"','versionName "1.37.${runNo}"'); g.write_text(gs,encoding='utf-8')
 # Match the Android application ID registered in Firebase.
-import re
 build_file = Path('app/build.gradle')
 build_text = build_file.read_text(encoding='utf-8')
-build_text, changed = re.subn(r'(?m)^(\\s*applicationId\\s+)[\"\\'][^\"\\']+[\"\\']', r'\\1\"com.horizon.drift\"', build_text)
-if changed == 0 and 'applicationId \"com.horizon.drift\"' not in build_text and \"applicationId 'com.horizon.drift'\" not in build_text:
+lines = build_text.splitlines()
+found = False
+for index, line in enumerate(lines):
+    if line.lstrip().startswith('applicationId '):
+        indent = line[:len(line) - len(line.lstrip())]
+        lines[index] = indent + 'applicationId "com.horizon.drift"'
+        found = True
+if not found:
     raise SystemExit('Could not set Firebase applicationId: applicationId declaration not found')
-build_file.write_text(build_text, encoding='utf-8')
+build_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
