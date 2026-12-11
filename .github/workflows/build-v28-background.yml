@@ -33,11 +33,23 @@ jobs:
       - name: Extract and apply V27 plus V28 patches
         run: |
           set -euo pipefail
-          OUTER=$(find source-artifact -name 'HorizonDrift_v26_P2P_Rooms.zip' -print -quit)
-          test -n "$OUTER"
+          OUTER=$(find source-artifact -type f -name '*.zip' -print -quit)
+          test -n "$OUTER" || { echo "Downloaded artifact ZIP not found"; find source-artifact -maxdepth 3 -type f -print; exit 1; }
           mkdir unpack _src
           unzip -q "$OUTER" -d unpack
-          unzip -q unpack/HorizonDrift_v26_P2P_Rooms.zip -d _src
+          INNER=$(find unpack -type f -name '*.zip' -print -quit)
+          if [ -n "$INNER" ]; then
+            echo "Extracting nested source archive: $(basename "$INNER")"
+            unzip -q "$INNER" -d _src
+          else
+            echo "No nested ZIP; using artifact contents directly"
+            cp -a unpack/. _src/
+          fi
+          if [ ! -d _src/app ]; then
+            ROOT=$(find _src -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n1)
+            test -n "$ROOT" || { echo "Android project root not found"; find _src -maxdepth 4 -type f -print | head -n80; exit 1; }
+            if [ "$ROOT" != "$PWD/_src" ]; then cp -a "$ROOT"/. _src/; fi
+          fi
           cp patches/v28/InternetRoomRelay.java _src/app/src/main/java/com/sunny/car/InternetRoomRelay.java
           cp patches/v28/v27-apply.py _src/v27-apply.py
           cd _src
