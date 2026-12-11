@@ -5,10 +5,10 @@
 
 ## One-time Firebase setup
 
-1. Firebase Console → **Build → Realtime Database** → **Create Database**. Select **us-central1** so the app's configured URL matches `https://horizon-drift-14591-default-rtdb.firebaseio.com`. If you choose another region, update `DATABASE_URL` in `FirebaseRoomRelay.java` and rebuild.
+1. Firebase Console → **Build → Realtime Database** → **Create Database**. Select **Singapore (asia-southeast1)**. The app is built to use `https://horizon-drift-14591-default-rtdb.asia-southeast1.firebasedatabase.app`.
 2. Firebase Console → **Authentication → Sign-in method** → enable **Anonymous**.
 3. Realtime Database → **Rules** → paste the contents of [firebase/database.rules.json](firebase/database.rules.json) and publish.
-4. Install the new APK on two or more phones and test Online P2P Rooms.
+4. Install the latest V28 APK on two or more phones and test Online P2P Rooms.
 
 You can also deploy the rules with Firebase CLI from the repository root after authenticating: `firebase deploy --only database`.
 
