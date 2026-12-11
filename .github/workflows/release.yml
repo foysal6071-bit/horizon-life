@@ -1,4 +1,4 @@
-name: Build Horizon Drift P2P Rooms
+name: Build Horizon Drift P2P Rooms - compile fix
 on:
   push:
     paths: ['.github/workflows/release.yml']
