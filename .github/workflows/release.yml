@@ -1,0 +1,26 @@
+name: Export Horizon Drift source
+on:
+  push:
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project source
+        run: |
+          python3 - <<'PY'
+          import zipfile, os
+          z='HorizonDrift_v25_Rain_Weather.zip'
+          with zipfile.ZipFile(z) as f:
+              f.extractall('source')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-v25-source
+          path: source/
+          retention-days: 2
